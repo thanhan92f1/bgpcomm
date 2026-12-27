@@ -591,7 +591,10 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
                     "none" | "" => {}
                     other => {
                         let msg = format!("unknown traffic-action flag {other:?}");
-                        return Err(ParseError::new(input, msg + " (use sample, terminal or none)"));
+                        return Err(ParseError::new(
+                            input,
+                            msg + " (use sample, terminal or none)",
+                        ));
                     }
                 }
             }
@@ -611,7 +614,10 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
                 "invalid" => 2,
                 other => {
                     let msg = format!("unknown validation state {other:?}");
-                    return Err(ParseError::new(input, msg + " (use valid, not-found or invalid)"));
+                    return Err(ParseError::new(
+                        input,
+                        msg + " (use valid, not-found or invalid)",
+                    ));
                 }
             };
             ExtendedCommunity::origin_validation(state)
