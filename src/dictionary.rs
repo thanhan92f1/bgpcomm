@@ -204,7 +204,9 @@ impl Dictionary {
                 (Some(p), None) => Pattern::parse(&p),
                 (None, Some(r)) => Pattern::regex(&r),
                 (Some(_), Some(_)) => {
-                    return Err(entry_err("set either `pattern` or `regex`, not both".into()))
+                    return Err(entry_err(
+                        "set either `pattern` or `regex`, not both".into(),
+                    ))
                 }
                 (None, None) => return Err(entry_err("missing `pattern` or `regex`".into())),
             }
@@ -301,7 +303,10 @@ mod tests {
         assert_eq!(m.len(), 1);
         assert_eq!(m[0].meaning, "Learned at site code 1042");
         let m = d.lookup(c("64496:3002"));
-        assert_eq!(m[0].meaning, "Prepend AS64496 2 time(s) when announcing to all peers");
+        assert_eq!(
+            m[0].meaning,
+            "Prepend AS64496 2 time(s) when announcing to all peers"
+        );
         assert_eq!(m[0].category.as_deref(), Some("action"));
         assert!(d.lookup(c("64497:100")).is_empty());
         let l = Dictionary::from_toml(EXAMPLE_LARGE, "b").unwrap();
@@ -345,10 +350,16 @@ mod tests {
             "not toml at all [",
         ];
         for text in bad {
-            assert!(Dictionary::from_toml(text, "t").is_err(), "{text:?} accepted");
+            assert!(
+                Dictionary::from_toml(text, "t").is_err(),
+                "{text:?} accepted"
+            );
         }
-        let e = Dictionary::from_toml("[[community]]\npattern = \"1:1\"\nmeaning = \"m\"\n[[community]]\nmeaning = \"x\"\n", "t")
-            .unwrap_err();
+        let e = Dictionary::from_toml(
+            "[[community]]\npattern = \"1:1\"\nmeaning = \"m\"\n[[community]]\nmeaning = \"x\"\n",
+            "t",
+        )
+        .unwrap_err();
         assert_eq!(e.to_string(), "t: entry 2: missing `pattern` or `regex`");
     }
 
@@ -357,7 +368,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("bgpcomm-dict-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("mynet.toml");
-        std::fs::write(&path, "[[community]]\npattern = \"64500:1\"\nmeaning = \"m\"\n").unwrap();
+        std::fs::write(
+            &path,
+            "[[community]]\npattern = \"64500:1\"\nmeaning = \"m\"\n",
+        )
+        .unwrap();
         let d = Dictionary::load(&path).unwrap();
         assert_eq!(d.name, "mynet");
         assert!(Dictionary::load(dir.join("missing.toml")).is_err());

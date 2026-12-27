@@ -4,7 +4,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use bgpcomm::validate::worst;
-use bgpcomm::{check, explain, extract, Community, Dictionary, Explanation, ParseError, Pattern, Severity};
+use bgpcomm::{
+    check, explain, extract, Community, Dictionary, Explanation, ParseError, Pattern, Severity,
+};
 use clap::{Parser, Subcommand, ValueEnum};
 use serde_json::{json, Value};
 
@@ -93,7 +95,10 @@ fn main() -> ExitCode {
     let mut out = String::new();
     let result = run(cli, &mut out);
     let mut stdout = io::stdout().lock();
-    if let Err(e) = stdout.write_all(out.as_bytes()).and_then(|()| stdout.flush()) {
+    if let Err(e) = stdout
+        .write_all(out.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
         if e.kind() != io::ErrorKind::BrokenPipe {
             eprintln!("bgpcomm: {e}");
             return ExitCode::from(2);
@@ -132,7 +137,9 @@ fn gather(args: &[String]) -> Result<Vec<Item>, String> {
     if args.is_empty() || (args.len() == 1 && args[0] == "-") {
         let stdin = io::stdin();
         if args.is_empty() && stdin.is_terminal() {
-            return Err("no communities given: pass them as arguments or pipe text on stdin".into());
+            return Err(
+                "no communities given: pass them as arguments or pipe text on stdin".into(),
+            );
         }
         let mut text = String::new();
         stdin
@@ -180,7 +187,12 @@ fn error_json(e: &ParseError) -> Value {
     json!({ "input": e.input(), "error": e.reason() })
 }
 
-fn cmd_explain(args: &[String], dict_paths: &[PathBuf], json: bool, out: &mut String) -> Result<u8, String> {
+fn cmd_explain(
+    args: &[String],
+    dict_paths: &[PathBuf],
+    json: bool,
+    out: &mut String,
+) -> Result<u8, String> {
     let dicts = dict_paths
         .iter()
         .map(Dictionary::load)
@@ -250,7 +262,8 @@ fn cmd_validate(args: &[String], strict: bool, json: bool, out: &mut String) -> 
             Ok(c) => {
                 let findings = check(*c);
                 let level = worst(&findings);
-                let bad = level == Some(Severity::Error) || (strict && level == Some(Severity::Warning));
+                let bad =
+                    level == Some(Severity::Error) || (strict && level == Some(Severity::Warning));
                 failed |= bad;
                 if json {
                     rows.push(json!({
@@ -365,7 +378,10 @@ fn cmd_match(
     }
     if json {
         let list: Vec<String> = matches.iter().map(ToString::to_string).collect();
-        push_json(out, &json!({ "pattern": pattern, "count": list.len(), "matches": list }));
+        push_json(
+            out,
+            &json!({ "pattern": pattern, "count": list.len(), "matches": list }),
+        );
     } else if count {
         let _ = writeln!(out, "{}", matches.len());
     } else {
@@ -389,7 +405,13 @@ fn cmd_check_dict(files: &[PathBuf], json: bool, out: &mut String) -> Result<u8,
                 if json {
                     rows.push(json!({ "file": f.display().to_string(), "ok": true, "name": d.name, "entries": d.entries.len() }));
                 } else {
-                    let _ = writeln!(out, "{}: ok, {} entries ({})", f.display(), d.entries.len(), d.name);
+                    let _ = writeln!(
+                        out,
+                        "{}: ok, {} entries ({})",
+                        f.display(),
+                        d.entries.len(),
+                        d.name
+                    );
                 }
             }
             Err(e) => {

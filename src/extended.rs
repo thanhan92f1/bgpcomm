@@ -589,12 +589,12 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
                     "sample" => sample = true,
                     "terminal" => terminal = true,
                     "none" | "" => {}
-                    other => {
-                        return Err(ParseError::new(
-                            input,
-                            format!("unknown traffic-action flag {other:?} (use sample, terminal or none)"),
-                        ))
-                    }
+                    other => return Err(ParseError::new(
+                        input,
+                        format!(
+                            "unknown traffic-action flag {other:?} (use sample, terminal or none)"
+                        ),
+                    )),
                 }
             }
             Ok(ExtendedCommunity::traffic_action(sample, terminal))
@@ -607,17 +607,18 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
         }
         "ovs" | "validation-state" => {
             want(1)?;
-            let state = match parts[0].to_ascii_lowercase().as_str() {
-                "valid" => 0,
-                "not-found" | "notfound" | "unknown" => 1,
-                "invalid" => 2,
-                other => {
-                    return Err(ParseError::new(
+            let state =
+                match parts[0].to_ascii_lowercase().as_str() {
+                    "valid" => 0,
+                    "not-found" | "notfound" | "unknown" => 1,
+                    "invalid" => 2,
+                    other => return Err(ParseError::new(
                         input,
-                        format!("unknown validation state {other:?} (use valid, not-found or invalid)"),
-                    ))
-                }
-            };
+                        format!(
+                            "unknown validation state {other:?} (use valid, not-found or invalid)"
+                        ),
+                    )),
+                };
             ExtendedCommunity::origin_validation(state)
                 .ok_or_else(|| ParseError::new(input, "invalid validation state"))
         }
@@ -692,7 +693,10 @@ fn num32(input: &str, s: &str) -> Result<u32, ParseError> {
         Some(h) if h.len() <= 8 => {
             u32::from_str_radix(h, 16).map_err(|e| ParseError::new(input, e.to_string()))
         }
-        Some(_) => Err(ParseError::new(input, format!("{s} does not fit in 32 bits"))),
+        Some(_) => Err(ParseError::new(
+            input,
+            format!("{s} does not fit in 32 bits"),
+        )),
         None => dec_in(input, s, "number", u64::from(u32::MAX)).map(|v| v as u32),
     }
 }
@@ -740,7 +744,10 @@ mod tests {
         assert_eq!(hex(p("RT:65000:4294967295")), "0x0002fde8ffffffff");
         assert_eq!(hex(p("rt:192.0.2.1:100")), "0x0102c00002010064");
         assert_eq!(hex(p("rt:4200000000:1")), "0x0202fa56ea000001");
-        assert_eq!(hex(p("rt:64496L:1")), "0x0202 0000fbf00001".replace(' ', ""));
+        assert_eq!(
+            hex(p("rt:64496L:1")),
+            "0x0202 0000fbf00001".replace(' ', "")
+        );
         assert_eq!(p("rt:65000:100").to_string(), "rt:65000:100");
         assert_eq!(p("rt:64496L:1").to_string(), "rt:64496L:1");
         assert_eq!(p("rt:4200000000:1").to_string(), "rt:4200000000:1");
@@ -762,7 +769,10 @@ mod tests {
         assert_eq!(p("soo:65000:1"), p("ro:65000:1"));
         assert_eq!(p("origin:65000:1"), p("ro:65000:1"));
         assert_eq!(p("(ro, 65000, 1)"), p("ro:65000:1"));
-        assert_eq!(hex(p("ro:198.51.100.7:9")), "0x0103c6336407 0009".replace(' ', ""));
+        assert_eq!(
+            hex(p("ro:198.51.100.7:9")),
+            "0x0103c6336407 0009".replace(' ', "")
+        );
         assert_eq!(p("SoO:65000:1").to_string(), "ro:65000:1");
     }
 
@@ -781,13 +791,22 @@ mod tests {
     fn flowspec() {
         assert_eq!(hex(p("traffic-rate:0:0")), "0x8006000000000000");
         assert_eq!(hex(p("traffic-rate:64496:1250000")), "0x8006fbf049989680");
-        assert_eq!(p("traffic-rate:64496:1250000").to_string(), "traffic-rate:64496:1250000");
+        assert_eq!(
+            p("traffic-rate:64496:1250000").to_string(),
+            "traffic-rate:64496:1250000"
+        );
         assert_eq!(
             p("traffic-rate-packets:1:100").decode(),
-            Decoded::TrafficRatePackets { asn: 1, rate: 100.0 }
+            Decoded::TrafficRatePackets {
+                asn: 1,
+                rate: 100.0
+            }
         );
         assert!(hex(p("traffic-rate-packets:1:100")).starts_with("0x800c"));
-        assert_eq!(hex(p("traffic-action:sample,terminal")), "0x8007000000000003");
+        assert_eq!(
+            hex(p("traffic-action:sample,terminal")),
+            "0x8007000000000003"
+        );
         assert_eq!(hex(p("traffic-action:terminal")), "0x8007000000000001");
         assert_eq!(p("traffic-action:none").to_string(), "traffic-action:none");
         assert_eq!(
@@ -836,11 +855,23 @@ mod tests {
     #[test]
     fn names() {
         assert_eq!(p("rt:1:1").type_name(), "transitive two-octet AS-specific");
-        assert_eq!(p("rt:1:1").subtype_info(), Some(("route target", "RFC 4360")));
-        assert_eq!(p("rt:70000:1").subtype_info(), Some(("route target", "RFC 5668")));
+        assert_eq!(
+            p("rt:1:1").subtype_info(),
+            Some(("route target", "RFC 4360"))
+        );
+        assert_eq!(
+            p("rt:70000:1").subtype_info(),
+            Some(("route target", "RFC 5668"))
+        );
         assert_eq!(p("ovs:valid").type_name(), "non-transitive opaque");
-        assert_eq!(p("0x7f00000000000000").type_name(), "unknown non-transitive type");
-        assert_eq!(p("0x3f00000000000000").type_name(), "unknown transitive type");
+        assert_eq!(
+            p("0x7f00000000000000").type_name(),
+            "unknown non-transitive type"
+        );
+        assert_eq!(
+            p("0x3f00000000000000").type_name(),
+            "unknown transitive type"
+        );
         assert!(p("0x3f00000000000000").subtype_info().is_none());
         assert!(is_extended_keyword("RT"));
         assert!(!is_extended_keyword("large"));

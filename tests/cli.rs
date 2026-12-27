@@ -72,7 +72,13 @@ fn explain_from_stdin_json() {
         .collect();
     assert_eq!(
         list,
-        ["64496:100", "64496:3002", "rt:64496:1", "65536:4:64511", "65535:65281"]
+        [
+            "64496:100",
+            "64496:3002",
+            "rt:64496:1",
+            "65536:4:64511",
+            "65535:65281"
+        ]
     );
     assert_eq!(v["communities"][2]["kind"], "extended");
     assert_eq!(v["errors"].as_array().unwrap().len(), 0);
@@ -84,7 +90,9 @@ fn explain_with_dictionaries() {
     let large_dict = example("example-as65536-large.toml");
     let out = run(&["explain", "-d", &std_dict, "--dict", &large_dict], JUNOS);
     assert_eq!(out.code, 0, "{}", out.stderr);
-    assert!(out.stdout.contains("meaning (example-as64496) [informational]: Learned from a customer"));
+    assert!(out
+        .stdout
+        .contains("meaning (example-as64496) [informational]: Learned from a customer"));
     assert!(out.stdout.contains("Prepend AS64496 2 time(s)"));
     assert!(out.stdout.contains("customer VRF 1"));
     assert!(out.stdout.contains("Action: do not announce to AS64511"));
@@ -141,13 +149,33 @@ fn validate_json() {
 
 #[test]
 fn convert_encodings() {
-    let hex = run(&["convert", "--to", "hex", "65000:100", "rt:65000:100", "64496:1:2"], "");
+    let hex = run(
+        &[
+            "convert",
+            "--to",
+            "hex",
+            "65000:100",
+            "rt:65000:100",
+            "64496:1:2",
+        ],
+        "",
+    );
     assert_eq!(hex.code, 0);
     assert_eq!(
         hex.stdout,
         "0xfde80064\n0x0002fde800000064\n0x0000fbf00000000100000002\n"
     );
-    let text = run(&["convert", "--to", "text", "4259840100", "0x0002fde800000064", "NO_EXPORT"], "");
+    let text = run(
+        &[
+            "convert",
+            "--to",
+            "text",
+            "4259840100",
+            "0x0002fde800000064",
+            "NO_EXPORT",
+        ],
+        "",
+    );
     assert_eq!(text.stdout, "65000:100\nrt:65000:100\n65535:65281\n");
     let int = run(&["convert", "--to", "int", "65000:100"], "");
     assert_eq!(int.stdout, "4259840100\n");
@@ -176,7 +204,10 @@ fn match_patterns() {
     assert!(none.stdout.is_empty());
     let bad = run(&["match", "65000:9-1", "65000:1"], "");
     assert_eq!(bad.code, 2);
-    let explicit = run(&["match", "-f", "json", "64496:*", "64496:1", "64497:1"], "");
+    let explicit = run(
+        &["match", "-f", "json", "64496:*", "64496:1", "64497:1"],
+        "",
+    );
     let v = json(&explicit);
     assert_eq!(v["count"], 1);
     assert_eq!(v["matches"][0], "64496:1");

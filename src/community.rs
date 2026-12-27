@@ -212,7 +212,10 @@ mod tests {
         assert_eq!(e.to_bytes().len(), 8);
         let l = p("64496:1:2");
         assert_eq!(l.to_hex(), "0x0000fbf00000000100000002");
-        assert_eq!(l.to_integer(), ((64496u128 << 64) | (1 << 32) | 2).to_string());
+        assert_eq!(
+            l.to_integer(),
+            ((64496u128 << 64) | (1 << 32) | 2).to_string()
+        );
         assert_eq!(l.to_bytes().len(), 12);
     }
 
@@ -236,7 +239,16 @@ mod tests {
 
     #[test]
     fn errors() {
-        for bad in ["", "   ", "1:2:3:4", "0x12345", "(1)", "(1,2,3,4)", "hello", "1:2:x"] {
+        for bad in [
+            "",
+            "   ",
+            "1:2:3:4",
+            "0x12345",
+            "(1)",
+            "(1,2,3,4)",
+            "hello",
+            "1:2:x",
+        ] {
             assert!(bad.parse::<Community>().is_err(), "{bad:?} parsed");
         }
     }

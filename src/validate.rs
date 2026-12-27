@@ -187,7 +187,9 @@ fn check_extended(c: ExtendedCommunity) -> Vec<Finding> {
         Decoded::OriginValidation { state } if state > 2 => out.push(finding(
             Severity::Error,
             "invalid-state",
-            format!("origin validation state {state} is undefined (0 valid, 1 not found, 2 invalid)"),
+            format!(
+                "origin validation state {state} is undefined (0 valid, 1 not found, 2 invalid)"
+            ),
         )),
         _ => {}
     }
@@ -207,10 +209,16 @@ mod tests {
     fn standard() {
         assert_eq!(codes("65535:666"), vec![(Severity::Info, "well-known")]);
         assert_eq!(codes("0:666"), vec![(Severity::Error, "reserved-zero-asn")]);
-        assert_eq!(codes("65535:999"), vec![(Severity::Error, "reserved-well-known-range")]);
+        assert_eq!(
+            codes("65535:999"),
+            vec![(Severity::Error, "reserved-well-known-range")]
+        );
         assert_eq!(codes("23456:1"), vec![(Severity::Warning, "as-trans")]);
         assert_eq!(codes("64512:1"), vec![(Severity::Warning, "private-asn")]);
-        assert_eq!(codes("64496:1"), vec![(Severity::Info, "documentation-asn")]);
+        assert_eq!(
+            codes("64496:1"),
+            vec![(Severity::Info, "documentation-asn")]
+        );
         assert!(codes("100:1").is_empty());
     }
 
@@ -218,10 +226,19 @@ mod tests {
     fn large() {
         assert!(codes("131072:1:2").is_empty());
         assert_eq!(codes("0:1:2"), vec![(Severity::Error, "reserved-asn")]);
-        assert_eq!(codes("4294967295:1:2"), vec![(Severity::Error, "reserved-asn")]);
+        assert_eq!(
+            codes("4294967295:1:2"),
+            vec![(Severity::Error, "reserved-asn")]
+        );
         assert_eq!(codes("70000:1:2"), vec![(Severity::Error, "reserved-asn")]);
-        assert_eq!(codes("4200000000:1:2"), vec![(Severity::Warning, "private-asn")]);
-        assert_eq!(codes("65551:1:2"), vec![(Severity::Info, "documentation-asn")]);
+        assert_eq!(
+            codes("4200000000:1:2"),
+            vec![(Severity::Warning, "private-asn")]
+        );
+        assert_eq!(
+            codes("65551:1:2"),
+            vec![(Severity::Info, "documentation-asn")]
+        );
     }
 
     #[test]
@@ -232,13 +249,31 @@ mod tests {
         assert_eq!(codes("ovs:valid"), vec![(Severity::Info, "non-transitive")]);
         assert_eq!(
             codes("0x4300000000000007"),
-            vec![(Severity::Info, "non-transitive"), (Severity::Error, "invalid-state")]
+            vec![
+                (Severity::Info, "non-transitive"),
+                (Severity::Error, "invalid-state")
+            ]
         );
-        assert_eq!(codes("0x8006000080000000"), vec![(Severity::Error, "invalid-rate")]);
-        assert_eq!(codes("0x8006ffffffffffff"), vec![(Severity::Error, "invalid-rate")]);
-        assert_eq!(codes("0x8007000000000010"), vec![(Severity::Warning, "reserved-bits")]);
-        assert_eq!(codes("0x80090000000000ff"), vec![(Severity::Warning, "reserved-bits")]);
-        assert_eq!(codes("0x3f00000000000000"), vec![(Severity::Info, "unknown-type")]);
+        assert_eq!(
+            codes("0x8006000080000000"),
+            vec![(Severity::Error, "invalid-rate")]
+        );
+        assert_eq!(
+            codes("0x8006ffffffffffff"),
+            vec![(Severity::Error, "invalid-rate")]
+        );
+        assert_eq!(
+            codes("0x8007000000000010"),
+            vec![(Severity::Warning, "reserved-bits")]
+        );
+        assert_eq!(
+            codes("0x80090000000000ff"),
+            vec![(Severity::Warning, "reserved-bits")]
+        );
+        assert_eq!(
+            codes("0x3f00000000000000"),
+            vec![(Severity::Info, "unknown-type")]
+        );
     }
 
     #[test]

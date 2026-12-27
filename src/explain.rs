@@ -171,7 +171,11 @@ fn yes_no(b: bool) -> &'static str {
 
 fn extended(c: ExtendedCommunity, ex: &mut Explanation) {
     let info = c.subtype_info();
-    detail(ex, "type", format!("0x{:02x} ({})", c.type_high(), c.type_name()));
+    detail(
+        ex,
+        "type",
+        format!("0x{:02x} ({})", c.type_high(), c.type_name()),
+    );
     let subtype = match info {
         Some((name, _)) => format!("0x{:02x} ({name})", c.subtype()),
         None => format!("0x{:02x}", c.subtype()),
@@ -210,7 +214,10 @@ fn extended(c: ExtendedCommunity, ex: &mut Explanation) {
             if rate == 0.0 {
                 "flow spec: discard all matching traffic (rate limit 0)".to_string()
             } else {
-                format!("flow spec: rate-limit matching traffic to {}", human_bits(rate))
+                format!(
+                    "flow spec: rate-limit matching traffic to {}",
+                    human_bits(rate)
+                )
             }
         }
         Decoded::TrafficRatePackets { asn, rate } => {
@@ -254,7 +261,9 @@ fn extended(c: ExtendedCommunity, ex: &mut Explanation) {
         Decoded::Color { flags, color } => {
             detail(ex, "flags", format!("0x{flags:04x}"));
             detail(ex, "color", color.to_string());
-            format!("color {color}: steers the route onto a tunnel or SR policy with the same color")
+            format!(
+                "color {color}: steers the route onto a tunnel or SR policy with the same color"
+            )
         }
         Decoded::Encapsulation { tunnel_type } => {
             let n = tunnel_name(tunnel_type);
@@ -276,7 +285,11 @@ fn generic_details(c: ExtendedCommunity, ex: &mut Explanation) {
     let b = c.to_bytes();
     match c.type_high() & 0x3f {
         0x00 => {
-            detail(ex, "global administrator", asn_text(u16::from_be_bytes([b[2], b[3]]).into()));
+            detail(
+                ex,
+                "global administrator",
+                asn_text(u16::from_be_bytes([b[2], b[3]]).into()),
+            );
             detail(
                 ex,
                 "local administrator",
@@ -284,12 +297,28 @@ fn generic_details(c: ExtendedCommunity, ex: &mut Explanation) {
             );
         }
         0x01 => {
-            detail(ex, "global administrator", Ipv4Addr::new(b[2], b[3], b[4], b[5]).to_string());
-            detail(ex, "local administrator", u16::from_be_bytes([b[6], b[7]]).to_string());
+            detail(
+                ex,
+                "global administrator",
+                Ipv4Addr::new(b[2], b[3], b[4], b[5]).to_string(),
+            );
+            detail(
+                ex,
+                "local administrator",
+                u16::from_be_bytes([b[6], b[7]]).to_string(),
+            );
         }
         0x02 => {
-            detail(ex, "global administrator", asn_text(u32::from_be_bytes([b[2], b[3], b[4], b[5]])));
-            detail(ex, "local administrator", u16::from_be_bytes([b[6], b[7]]).to_string());
+            detail(
+                ex,
+                "global administrator",
+                asn_text(u32::from_be_bytes([b[2], b[3], b[4], b[5]])),
+            );
+            detail(
+                ex,
+                "local administrator",
+                u16::from_be_bytes([b[6], b[7]]).to_string(),
+            );
         }
         _ => {
             let value: String = b[2..].iter().map(|x| format!("{x:02x}")).collect();
@@ -307,7 +336,11 @@ mod tests {
     }
 
     fn get<'a>(e: &'a Explanation, name: &str) -> &'a str {
-        &e.details.iter().find(|d| d.name == name).unwrap_or_else(|| panic!("no {name}")).value
+        &e.details
+            .iter()
+            .find(|d| d.name == name)
+            .unwrap_or_else(|| panic!("no {name}"))
+            .value
     }
 
     #[test]
@@ -350,17 +383,30 @@ mod tests {
         assert_eq!(get(&e, "subtype"), "0x02 (route target)");
         assert!(e.summary.starts_with("route target 192.0.2.1:100"));
         let e = ex("rt:4200000000:1");
-        assert_eq!(get(&e, "administrator"), "4200000000 (private use) (4-octet AS)");
+        assert_eq!(
+            get(&e, "administrator"),
+            "4200000000 (private use) (4-octet AS)"
+        );
         assert_eq!(e.references, ["RFC 5668"]);
         assert!(ex("traffic-rate:64496:0").summary.contains("discard"));
-        assert!(ex("traffic-rate:64496:1250000").summary.ends_with("10 Mbit/s"));
+        assert!(ex("traffic-rate:64496:1250000")
+            .summary
+            .ends_with("10 Mbit/s"));
         assert!(ex("traffic-rate:64496:1000").summary.ends_with("8 kbit/s"));
         assert!(ex("traffic-rate:64496:100").summary.ends_with("800 bit/s"));
-        assert!(ex("traffic-rate-packets:1:500").summary.contains("500 packets/s"));
-        assert!(ex("traffic-action:sample").summary.contains("sample and log"));
-        assert!(ex("traffic-action:terminal").summary.contains("still applied"));
+        assert!(ex("traffic-rate-packets:1:500")
+            .summary
+            .contains("500 packets/s"));
+        assert!(ex("traffic-action:sample")
+            .summary
+            .contains("sample and log"));
+        assert!(ex("traffic-action:terminal")
+            .summary
+            .contains("still applied"));
         assert!(ex("traffic-marking:46").summary.contains("DSCP 46"));
-        assert!(ex("redirect:64496:9").summary.contains("route target 64496:9"));
+        assert!(ex("redirect:64496:9")
+            .summary
+            .contains("route target 64496:9"));
         assert!(ex("ovs:invalid").summary.ends_with("invalid"));
         assert_eq!(get(&ex("ovs:invalid"), "transitive"), "no");
         assert!(ex("color:7").summary.starts_with("color 7"));

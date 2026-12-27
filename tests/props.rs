@@ -60,9 +60,10 @@ proptest! {
     #[test]
     fn wildcard_large_patterns(g in any::<u32>(), a in any::<u32>(), b in any::<u32>()) {
         let c = Community::Large(LargeCommunity::new(g, a, b));
-        prop_assert!(Pattern::parse(&format!("{g}:*:*")).unwrap().matches(c));
-        prop_assert!(Pattern::parse(&format!("*:{a}:*")).unwrap().matches(c));
-        prop_assert!(Pattern::parse(&format!("*:*:{b}")).unwrap().matches(c));
+        for text in [format!("{g}:*:*"), format!("*:{a}:*"), format!("*:*:{b}")] {
+            let matched = Pattern::parse(&text).unwrap().matches(c);
+            prop_assert!(matched, "{} did not match", text);
+        }
     }
 
     #[test]
