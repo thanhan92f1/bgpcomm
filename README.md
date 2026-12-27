@@ -210,18 +210,20 @@ $ bgpcomm -f json explain no-export | jq '.communities[0].summary'
 ```rust
 use bgpcomm::{Community, Pattern};
 
-let c: Community = "target:64496:100".parse()?;
-assert_eq!(c.to_string(), "rt:64496:100");
-assert_eq!(c.to_hex(), "0x0002fbf000000064");
-assert!(Pattern::parse("rt:64496:*")?.matches(c));
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let c: Community = "target:64496:100".parse()?;
+    assert_eq!(c.to_string(), "rt:64496:100");
+    assert_eq!(c.to_hex(), "0x0002fbf000000064");
+    assert!(Pattern::parse("rt:64496:*")?.matches(c));
 
-let explanation = bgpcomm::explain(c, "target:64496:100", &[]);
-println!("{}", explanation.summary);
+    let explanation = bgpcomm::explain(c, "target:64496:100", &[]);
+    println!("{}", explanation.summary);
 
-for found in bgpcomm::extract("Communities: 64496:1 no-export") {
-    println!("{found}");
+    for found in bgpcomm::extract("Communities: 64496:1 no-export") {
+        println!("{found}");
+    }
+    Ok(())
 }
-# Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
 ## Limitations
