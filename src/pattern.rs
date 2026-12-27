@@ -108,6 +108,7 @@ impl AdminField {
 
     fn matches(self, admin: Admin) -> bool {
         match self {
+            AdminField::Num(Field::Any) => true,
             AdminField::Num(f) => admin.asn().is_some_and(|a| f.matches(a.into())),
             AdminField::Ipv4(ip) => admin == Admin::Ipv4(ip),
         }

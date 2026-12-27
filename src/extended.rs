@@ -589,12 +589,10 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
                     "sample" => sample = true,
                     "terminal" => terminal = true,
                     "none" | "" => {}
-                    other => return Err(ParseError::new(
-                        input,
-                        format!(
-                            "unknown traffic-action flag {other:?} (use sample, terminal or none)"
-                        ),
-                    )),
+                    other => {
+                        let msg = format!("unknown traffic-action flag {other:?}");
+                        return Err(ParseError::new(input, msg + " (use sample, terminal or none)"));
+                    }
                 }
             }
             Ok(ExtendedCommunity::traffic_action(sample, terminal))
@@ -607,18 +605,15 @@ fn parse_keyword(input: &str, kw: &str, rest: &str) -> Result<ExtendedCommunity,
         }
         "ovs" | "validation-state" => {
             want(1)?;
-            let state =
-                match parts[0].to_ascii_lowercase().as_str() {
-                    "valid" => 0,
-                    "not-found" | "notfound" | "unknown" => 1,
-                    "invalid" => 2,
-                    other => return Err(ParseError::new(
-                        input,
-                        format!(
-                            "unknown validation state {other:?} (use valid, not-found or invalid)"
-                        ),
-                    )),
-                };
+            let state = match parts[0].to_ascii_lowercase().as_str() {
+                "valid" => 0,
+                "not-found" | "notfound" | "unknown" => 1,
+                "invalid" => 2,
+                other => {
+                    let msg = format!("unknown validation state {other:?}");
+                    return Err(ParseError::new(input, msg + " (use valid, not-found or invalid)"));
+                }
+            };
             ExtendedCommunity::origin_validation(state)
                 .ok_or_else(|| ParseError::new(input, "invalid validation state"))
         }
