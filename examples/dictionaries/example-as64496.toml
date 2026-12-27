@@ -1,0 +1,49 @@
+# EXAMPLE ONLY.
+#
+# AS64496 is reserved for documentation (RFC 5398). This file shows the
+# dictionary format with a made-up policy for a fictional transit network.
+# It does not describe any real network: write your own dictionary from your
+# provider's published community documentation.
+
+name = "example-as64496"
+description = "Fictional transit network (documentation ASN), standard communities"
+
+[[community]]
+pattern = "64496:100"
+meaning = "Learned from a customer"
+category = "informational"
+
+[[community]]
+pattern = "64496:200"
+meaning = "Learned from a settlement-free peer"
+category = "informational"
+
+[[community]]
+pattern = "64496:300"
+meaning = "Learned from an upstream transit provider"
+category = "informational"
+
+[[community]]
+pattern = "64496:1000-1999"
+meaning = "Learned at site code {2}"
+category = "informational"
+
+[[community]]
+regex = '^64496:300([1-3])$'
+meaning = "Prepend AS64496 {1} time(s) when announcing to all peers"
+category = "action"
+
+[[community]]
+pattern = "64496:666"
+meaning = "Customer blackhole request (prefer the standard BLACKHOLE 65535:666)"
+category = "action"
+
+[[community]]
+pattern = "64496:9000-9099"
+meaning = "Lower LOCAL_PREF inside AS64496 (policy step {2})"
+category = "action"
+
+[[community]]
+pattern = "rt:64496:*"
+meaning = "Layer 3 VPN route target for customer VRF {2}"
+category = "vpn"
