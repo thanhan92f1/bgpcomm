@@ -1,0 +1,26 @@
+[package]
+name = "bgpcomm"
+version = "0.1.0"
+edition = "2021"
+description = "Parse, validate, convert and explain BGP communities (standard, extended and large)"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/thanhan92f1/bgpcomm"
+readme = "README.md"
+keywords = ["bgp", "communities", "networking", "routing", "cli"]
+categories = ["command-line-utilities", "network-programming", "parser-implementations"]
+exclude = [".github/"]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+regex = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[dev-dependencies]
+proptest = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

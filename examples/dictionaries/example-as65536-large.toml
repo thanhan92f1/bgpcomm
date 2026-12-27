@@ -1,0 +1,45 @@
+# EXAMPLE ONLY.
+#
+# AS65536 is reserved for documentation (RFC 5398). This file shows a large
+# community scheme in the style described by RFC 8195: local data part 1
+# selects a function and local data part 2 carries its parameter. RFC 8195
+# describes the approach; the function numbers below are this example's own
+# choice and are not standardised.
+
+name = "example-as65536-large"
+description = "Fictional network (documentation ASN), large communities in the RFC 8195 style"
+
+[[community]]
+pattern = "65536:1:*"
+meaning = "Informational: learned in the country with ISO 3166-1 numeric code {3}"
+category = "informational"
+
+[[community]]
+pattern = "65536:2:*"
+meaning = "Informational: learned in UN M.49 region {3}"
+category = "informational"
+
+[[community]]
+pattern = "65536:3:*"
+meaning = "Informational: learned from neighbour AS{3}"
+category = "informational"
+
+[[community]]
+pattern = "65536:4:*"
+meaning = "Action: do not announce to AS{3}"
+category = "action"
+
+[[community]]
+pattern = "65536:5:*"
+meaning = "Action: prepend once when announcing to AS{3}"
+category = "action"
+
+[[community]]
+pattern = "65536:6:*"
+meaning = "Action: prepend twice when announcing to AS{3}"
+category = "action"
+
+[[community]]
+pattern = "65536:7:*"
+meaning = "Action: announce to AS{3} with NO_EXPORT added"
+category = "action"
